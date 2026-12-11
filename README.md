@@ -1,0 +1,86 @@
+# Predicting mismatch-repair status in colorectal cancer from gene expression (GSE39582)
+
+**Author:** Sameen Khalid
+
+## Question
+
+Can tumour gene expression predict whether a colon cancer is mismatch-repair deficient (dMMR) or proficient (pMMR), and does a multi-gene model add anything over the single most obvious gene, *MLH1*?
+
+## Data
+
+- **Source:** GEO series [GSE39582](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE39582), Affymetrix Human Genome U133 Plus 2.0 array (platform GPL570), 54,675 probes.
+- **Samples:** 585 downloaded; 49 had no MMR label (`N/A`) and were excluded, leaving **536 labelled samples: 459 pMMR and 77 dMMR (14.4%)**.
+- Raw data are **not** stored in this repository. The notebook downloads them from GEO.
+
+## Methods
+
+- **Pipeline:** (standardisation, elastic net only) → top 200 probes by univariate F-test → classifier. Feature selection is part of the pipeline, so it is refitted on the training samples of every fold and never sees the test fold. No pre-filtering of probes is applied.
+- **Models:** class-weighted elastic-net logistic regression; class-weighted random forest (300 trees).
+- **Baselines:** majority class; logistic regression on the *MLH1* probe (202520_s_at) alone.
+- **Evaluation:** 5-fold stratified cross-validation repeated twice (10 train/test splits). Metrics: ROC-AUC, PR-AUC (average precision) and Matthews correlation coefficient (MCC), reported as mean ± SD. PR-AUC and MCC are emphasised because dMMR is the minority class.
+- **Settings:** random seed 42. Hyperparameters (200 probes, C = 0.1, L1 ratio = 0.5) were fixed in advance and were not tuned on the test folds.
+- **Leakage check:** label-permutation test with 5 independent shuffles.
+
+## Results
+
+Cross-validated performance (mean ± SD over 10 splits):
+
+| Model | ROC-AUC | PR-AUC | MCC |
+|---|---|---|---|
+| Majority baseline | 0.500 ± 0.000 | 0.144 ± 0.004 | 0.000 ± 0.000 |
+| *MLH1* probe only | 0.839 ± 0.056 | 0.695 ± 0.117 | 0.532 ± 0.111 |
+| Elastic net | 0.983 ± 0.021 | 0.936 ± 0.069 | 0.863 ± 0.077 |
+| Random forest | 0.986 ± 0.021 | 0.955 ± 0.041 | 0.885 ± 0.073 |
+
+Both multi-gene models clearly outperform the single-gene baseline. The two multi-gene models are within each other's variation, so no claim is made that one is better.
+
+**Label-permutation check** (5 shuffles of the labels, elastic net): mean ROC-AUC 0.471, PR-AUC 0.158, MCC −0.022, i.e. chance level, consistent with no information leakage in the cross-validation pipeline.
+
+**Out-of-fold predictions from a single 5-fold split** (threshold 0.5; illustration only, not the headline estimate):
+
+| Model | TP | FN | FP | TN | Sensitivity | Specificity | Precision |
+|---|---|---|---|---|---|---|---|
+| Elastic net | 71 | 6 | 12 | 447 | 0.922 | 0.974 | 0.855 |
+| Random forest | 68 | 9 | 5 | 454 | 0.883 | 0.989 | 0.932 |
+
+![ROC and precision-recall curves](results/curves.png)
+![Confusion matrices](results/confusion_matrices.png)
+
+### Genes
+
+- The *MLH1* probe ranked **31st of 54,675** by F-test and entered the selected feature set, but received a **zero coefficient** in the final elastic net fitted on all samples.
+- The elastic net uses a **distributed** signature without a single dominant gene. Ten probes were kept in all 5 folds and ten more in 4 of 5 folds (see `results/gene_stability.csv`; top-weighted genes in `results/top_genes.csv`). Many selected probes have no gene annotation.
+- *RPL22L1* was selected in 4 of 5 folds. Its paralog *RPL22* is reported to be frequently frameshift-mutated in MSI-high tumours (see references), so this is a plausible link to MSI biology. The other top-weighted genes were not examined for MSI biology, and none is claimed as a biomarker.
+
+## Limitations
+
+- Single cohort and single array platform; **no external validation**, so performance on other cohorts (including RNA-seq) may be lower.
+- Only 77 dMMR cases, so scores vary between splits (see the SDs above).
+- Results show association, not mechanism. Gene weights come from one model fitted on all samples and should be read as exploratory.
+- Under single-split predictions, the elastic net made 18 misclassifications (12 false positives, 6 false negatives). These were not investigated and may reflect model error, label noise or discordant cases.
+- The permutation test used 5 shuffles.
+
+## Development notes
+
+An early version applied a variance pre-filter (top 5,000 probes) for speed. A diagnostic showed that this removed the *MLH1* probe, so the filter was dropped. **All results above come from the final version without the pre-filter.**
+
+## How to run
+
+1. Open `mmr_prediction_gse39582.ipynb` in Google Colab.
+2. Choose Runtime → Run all (about 8 minutes). An internet connection is needed to download the data from GEO.
+3. `requirements.txt` lists the Python packages used.
+
+## Repository contents
+
+- `mmr_prediction_gse39582.ipynb`: full analysis with outputs
+- `results/`: results tables (`results.csv`, `permutation_check.csv`, `confusion_summary.csv`, `top_genes.csv`, `gene_stability.csv`) and figures
+- `requirements.txt`
+
+## References
+
+- Marisa L, et al. Gene expression classification of colon cancer into molecular subtypes: characterization, validation, and prognostic value. *PLoS Medicine* 2013 (the cohort behind GSE39582).
+- RPL22 is a tumor suppressor in MSI-high cancers and a key splicing regulator of MDM4 (bioRxiv preprint, 2023): https://www.biorxiv.org/content/10.1101/2023.12.10.570873
+
+## Acknowledgements
+
+The analysis code was developed with the assistance of an AI assistant (Claude). The author ran the analysis, checked the outputs and is responsible for the work.
