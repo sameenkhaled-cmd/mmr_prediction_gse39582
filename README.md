@@ -5,6 +5,7 @@
 ## Question
 
 Can tumour gene expression predict whether a colon cancer is mismatch-repair deficient (dMMR) or proficient (pMMR), and does a multi-gene model add anything over the single most obvious gene, *MLH1*?
+> **Key Takeaway:** **Yes.** Multi-gene transcriptomic classifiers substantially outperform *MLH1* expression alone in identifying dMMR tumours (Random Forest **PR-AUC = 0.955 ± 0.041**, **MCC = 0.885 ± 0.073** vs. *MLH1*-only **PR-AUC = 0.695 ± 0.117**, **MCC = 0.532 ± 0.111**), capturing a distributed expression signature across cross-validation folds without data leakage.
 
 ## Data
 
@@ -78,7 +79,7 @@ An early version applied a variance pre-filter (top 5,000 probes) for speed. A d
 
 ## References
 
-- Marisa L, et al. Gene expression classification of colon cancer into molecular subtypes: characterization, validation, and prognostic value. *PLoS Medicine* 2013 (the cohort behind GSE39582).
+- Marisa L, et al. Gene expression classification of colon cancer into molecular subtypes: characterization, validation, and prognostic value. (*PLoS Medicine* 2013;10(5):e1001453) (the cohort behind GSE39582).
 - RPL22 is a tumor suppressor in MSI-high cancers and a key splicing regulator of MDM4 (bioRxiv preprint, 2023): https://www.biorxiv.org/content/10.1101/2023.12.10.570873
 
 ## Acknowledgements
