@@ -1,0 +1,3 @@
+model,TP,FN,FP,TN,sensitivity,specificity,precision
+Elastic net,71,6,12,447,0.922,0.974,0.855
+Random forest,68,9,5,454,0.883,0.989,0.932
