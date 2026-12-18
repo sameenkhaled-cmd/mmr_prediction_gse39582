@@ -1,11 +1,11 @@
 # Predicting mismatch-repair status in colorectal cancer from gene expression (GSE39582)
-**DOI:** [10.5281/zenodo.25080230](https://doi.org/10.5281/zenodo.25080230) | **Author:** Sameen Khalid
+**DOI:** [10.5281/zenodo.25080230](https://doi.org/10.5281/zenodo.25080230) |
 **Author:** Sameen Khalid
 
 ## Question
 
 Can tumour gene expression predict whether a colon cancer is mismatch-repair deficient (dMMR) or proficient (pMMR), and does a multi-gene model add anything over the single most obvious gene, *MLH1*?
-> **Key Takeaway:** **Yes.** Multi-gene transcriptomic classifiers substantially outperform *MLH1* expression alone in identifying dMMR tumours (Random Forest **PR-AUC = 0.955 ± 0.041**, **MCC = 0.885 ± 0.073** vs. *MLH1*-only **PR-AUC = 0.695 ± 0.117**, **MCC = 0.532 ± 0.111**), capturing a distributed expression signature across cross-validation folds without data leakage.
+> **Key Takeaway:** **Yes.** Multi-gene transcriptomic classifiers substantially outperform *MLH1* expression alone in identifying dMMR tumours (Random Forest **PR-AUC = 0.955 ± 0.041**, **MCC = 0.885 ± 0.073** vs. *MLH1*-only **PR-AUC = 0.695 ± 0.117**, **MCC = 0.532 ± 0.111**), capturing a distributed expression signature across cross-validation folds with no evidence of leakage (permutation check).
 
 ## Data
 
@@ -49,7 +49,7 @@ Both multi-gene models clearly outperform the single-gene baseline. The two mult
 
 ### Genes
 
-- The *MLH1* probe (`202520_s_at`) ranked **31st of 54,675** by univariate F-test and entered the selected feature set, but received a **zero coefficient** in the final elastic net fitted on all samples due to collinearity across co-regulated genes.
+- The *MLH1* probe (`202520_s_at`) ranked **31st of 54,675** by univariate F-test and entered the selected feature set, but received a **zero coefficient** in the final elastic net fitted on all samples due to possibly reflecting overlap with other selected genes (not tested).
 - The elastic net relies on a **distributed** transcriptomic signature rather than a single dominant gene: **10 probes were retained in all 5/5 folds**—including annotated genes ***CCRN4L***, ***HPSE***, ***MIR3916***, ***CDC42SE1***, ***AK2***, ***DOCK5***, and ***BTF3L4*** (alongside unannotated/GenBank-mapped probes)—and **10 additional probes in 4/5 folds** (full stability and weight tables in `results/gene_stability.csv` and `results/top_genes.csv`).
 - ***RPL22L1*** was selected in **4 of 5 folds**. Its paralog *RPL22* is frequently frameshift-mutated in MSI-high tumours (see references), providing a plausible link to MSI/dMMR biology. The remaining stable probes were not individually curated for MSI biology and are not claimed as standalone biomarkers.
 
