@@ -49,7 +49,7 @@ Both multi-gene models clearly outperform the single-gene baseline. The two mult
 
 ### Genes
 
-- The *MLH1* probe (`202520_s_at`) ranked **31st of 54,675** by univariate F-test and entered the selected feature set, but received a **zero coefficient** in the final elastic net fitted on all samples due to possibly reflecting overlap with other selected genes (not tested).
+- The *MLH1* probe (`202520_s_at`) ranked **31st of 54,675** by univariate F-test and entered the selected feature set, but received a **zero coefficient** in the final elastic net fitted on all samples possibly reflecting overlap with other selected genes (not tested).
 - The elastic net relies on a **distributed** transcriptomic signature rather than a single dominant gene: **10 probes were retained in all 5/5 folds**—including annotated genes ***CCRN4L***, ***HPSE***, ***MIR3916***, ***CDC42SE1***, ***AK2***, ***DOCK5***, and ***BTF3L4*** (alongside unannotated/GenBank-mapped probes)—and **11 additional probes in 4/5 folds** (full stability and weight tables in `Results/gene_stability.csv` and `Results/top_genes.csv`).
 - ***RPL22L1*** was selected in **4 of 5 folds**. Its paralog *RPL22* is frequently frameshift-mutated in MSI-high tumours (see references), providing a plausible link to MSI/dMMR biology. The remaining stable probes were not individually curated for MSI biology and are not claimed as standalone biomarkers.
 
