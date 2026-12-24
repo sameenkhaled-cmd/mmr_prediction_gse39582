@@ -1,6 +1,6 @@
 # Predicting mismatch-repair status in colorectal cancer from gene expression (GSE39582)
 
-**DOI:** (10.5281/zenodo.25589920)[https://doi.org/10.5281/zenodo.25589920] | **Author:** Sameen Khalid
+**DOI:** [10.5281/zenodo.25589920](https://doi.org/10.5281/zenodo.25589920) | **Author:** Sameen Khalid|
 
 ## Question
 
