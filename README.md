@@ -6,7 +6,7 @@
 
 Can tumour gene expression predict whether a colon cancer is mismatch-repair deficient (dMMR) or proficient (pMMR), and does a multi-gene model add anything over the single most obvious gene, *MLH1*?
 
-> **Key Takeaway:** **Yes.** Multi-gene transcriptomic classifiers substantially outperform *MLH1* expression alone in identifying dMMR tumours (Random Forest **PR-AUC = 0.955 ± 0.041**, **MCC = 0.885 ± 0.073** vs. *MLH1*-only PR-AUC = 0.695 ± 0.117, MCC = 0.532 ± 0.111), capturing a distributed expression signature across cross-validation folds with no evidence of leakage (permutation check). The ranking also held in two independent cohorts (elastic net ROC-AUC 0.956 in GSE13294 and 0.994 in GSE13067), although the fixed 0.5 threshold did not transfer across expression scales.
+> **Key Takeaway:** **Yes.** Multi-gene transcriptomic classifiers substantially outperform *MLH1* expression alone in identifying dMMR tumours (Random Forest **PR-AUC = 0.955 ± 0.041**, **MCC = 0.885 ± 0.073** vs. *MLH1*-only PR-AUC = 0.695 ± 0.117, MCC = 0.532 ± 0.111), capturing a distributed expression signature across cross-validation folds with no evidence of leakage (100-permutation test). The ranking also held in two independent cohorts (elastic net ROC-AUC 0.956 in GSE13294 and 0.994 in GSE13067), although the fixed 0.5 threshold did not transfer across expression scales.
 
 ## Data
 
@@ -22,7 +22,7 @@ Can tumour gene expression predict whether a colon cancer is mismatch-repair def
 - **Baselines:** majority class; logistic regression on the *MLH1* probe (202520_s_at) alone.
 - **Evaluation:** 5-fold stratified cross-validation repeated twice (10 train/test splits). Metrics: ROC-AUC, PR-AUC (average precision) and Matthews correlation coefficient (MCC), reported as mean ± SD. PR-AUC and MCC are emphasised because dMMR is the minority class.
 - **Settings:** random seed 42. Hyperparameters (200 probes, C = 0.1, L1 ratio = 0.5) were fixed in advance and were not tuned on the test folds.
-- **Leakage check:** label-permutation test with 5 independent shuffles.
+- **Leakage check:** label-permutation test with 100 independent shuffles (an earlier 5-shuffle check is also kept in `Results/permutation_check.csv`).
 
 ## Results
 
@@ -37,7 +37,22 @@ Cross-validated performance (mean ± SD over 10 splits):
 
 Both multi-gene models clearly outperform the single-gene baseline. The two multi-gene models are within each other's variation, so no claim is made that one is better.
 
-**Label-permutation check** (5 shuffles of the labels, elastic net): mean ROC-AUC 0.471, PR-AUC 0.158, MCC −0.022, i.e. chance level, consistent with no information leakage in the cross-validation pipeline.
+### Additional statistical checks (v1.2)
+
+**Label-permutation test.** The elastic-net model was re-run with the dMMR/pMMR labels randomly shuffled (100 permutations, same 5-fold x 2 repeated cross-validation as the main result). The permuted labels gave chance-level performance (mean ROC-AUC 0.502, range 0.406-0.596; mean MCC 0.001), while the real labels gave ROC-AUC 0.983, PR-AUC 0.936 and MCC 0.863. None of the 100 permutations reached the observed value on any metric (empirical p = 0.0099, the smallest value possible with 100 permutations). See `permutation_summary.csv` and `permutation_null.png`.
+
+**Paired bootstrap of model differences.** Using pooled out-of-fold predictions from one 5-fold split (5,000 bootstrap resamples of the 536 patients, the same patients drawn for both models):
+
+| Comparison | Metric | Difference | 95% CI |
+|---|---|---|---|
+| Elastic net minus MLH1 only | ROC-AUC | 0.148 | 0.092 to 0.212 |
+| Elastic net minus MLH1 only | PR-AUC | 0.278 | 0.180 to 0.379 |
+| Random forest minus MLH1 only | ROC-AUC | 0.153 | 0.097 to 0.216 |
+| Random forest minus MLH1 only | PR-AUC | 0.293 | 0.198 to 0.392 |
+| Random forest minus elastic net | ROC-AUC | 0.005 | -0.003 to 0.017 |
+| Random forest minus elastic net | PR-AUC | 0.014 | -0.009 to 0.044 |
+
+Both multigene models outperform the MLH1-only model, and the interval excludes zero. The random forest and elastic net cannot be distinguished. The AUC values here come from a single 5-fold split, so they differ slightly from the repeated cross-validation means in the main results table. See `paired_bootstrap.csv`.
 
 **Out-of-fold predictions from a single 5-fold split** (threshold 0.5; illustration only, not the headline estimate):
 
@@ -87,7 +102,7 @@ The majority-class baseline scored ROC-AUC 0.500 in both cohorts.
 - Only 77 dMMR cases, so scores vary between splits (see the SDs above).
 - Results show association, not mechanism. Gene weights come from one model fitted on all samples and should be read as exploratory.
 - Under single-split predictions, the elastic net made 18 misclassifications (12 false positives, 6 false negatives). These were not investigated and may reflect model error, label noise or discordant cases.
-- The permutation test used 5 shuffles.
+- With 100 permutations the smallest possible empirical p-value is about 0.01. The paired bootstrap and the confusion table use predictions from a single 5-fold split, not the repeated cross-validation.
 
 ## Development notes
 
@@ -96,14 +111,14 @@ An early version applied a variance pre-filter (top 5,000 probes) for speed. A d
 ## How to run
 
 1. Open `mmr_prediction_gse39582.ipynb` in Google Colab.
-2. Choose Runtime → Run all (about 8 minutes). An internet connection is needed to download the data from GEO.
+2. Choose Runtime → Run all (about 8 minutes for the main analysis, plus about 55 minutes for the 100-permutation test at the end). An internet connection is needed to download the data from GEO.
 3. The external validation is a separate notebook, `External Validation/external_validation_mmr.ipynb`, run the same way (about 10 minutes).
 4. `requirements.txt` lists the Python packages used.
 
 ## Repository contents
 
 - `mmr_prediction_gse39582.ipynb`: full analysis with outputs
-- `Results/`: results tables (`results.csv`, `permutation_check.csv`, `confusion_summary.csv`, `top_genes.csv`, `gene_stability.csv`) and figures
+- `Results/`: results tables (`results.csv`, `permutation_summary.csv`, `paired_bootstrap.csv`, `permutation_check.csv` (earlier 5-shuffle check), `confusion_summary.csv`, `top_genes.csv`, `gene_stability.csv`) and figures (including `permutation_null.png`)
 - `External Validation/`: external validation notebook (with outputs), result tables and figure
 - `requirements.txt`
 
