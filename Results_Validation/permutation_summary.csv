@@ -1,0 +1,4 @@
+,observed,null_mean,null_min,null_max,null_95th_pct,empirical_p
+roc_auc,0.983,0.502,0.406,0.596,0.561,0.0099
+pr_auc,0.936,0.178,0.136,0.25,0.215,0.0099
+mcc,0.863,0.001,-0.088,0.101,0.07,0.0099
